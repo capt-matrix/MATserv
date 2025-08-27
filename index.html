@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>File Browser</title>
+		<link rel="stylesheet" href="/styles.css" />
+		<style>
+			/* Bright purple links in About overlay only */
+			#aboutOverlay .overlay-content a {
+				color: #a64dff;
+			}
+			#aboutOverlay .overlay-content a:hover,
+			#aboutOverlay .overlay-content a:focus {
+				color: #c084ff;
+				text-decoration: underline;
+			}
+		</style>
+	</head>
+	<body>
+		<header class="topbar">
+			<div class="brand">📂 Server base</div>
+			<div class="address-bar">
+				<nav id="breadcrumbs" class="breadcrumbs"></nav>
+				<input id="pathInput" class="path-input" type="text" placeholder="/ (relative to icons/)" />
+			</div>
+			<div class="actions">
+				<input id="searchInput" class="search" type="search" placeholder="Search (⌘/Ctrl+K)" />
+				<select id="searchScope" class="sort" title="Search scope">
+					<option value="here" selected>Here</option>
+					<option value="root">Root</option>
+				</select>
+				<select id="sortField" class="sort" title="Sort by">
+					<option value="name">Name</option>
+					<option value="type">Type</option>
+					<option value="size">Size</option>
+					<option value="date" selected>Modified</option>
+				</select>
+				<select id="sortDir" class="sort" title="Order">
+					<option value="asc">↑</option>
+					<option value="desc" selected>↓</option>
+				</select>
+				<button id="helpBtn" title="Shortcuts ( ? )">?</button>
+				<button id="aboutBtn" title="About">(8</button>
+			</div>
+		</header>
+
+		<main>
+			<aside id="selectionSidebar" class="sidebar" aria-label="Selection sidebar">
+				<div class="sidebar-header">
+					<strong>Selection</strong>
+					<button id="toggleSidebar" title="Hide (H)">⟨</button>
+				</div>
+				<ul id="selectionList" class="selection-list"></ul>
+				<div class="sidebar-footer">
+					<button id="downloadSelectedBtn" class="primary" title="Download selected" aria-label="Download selected">Download</button>
+					<div id="selectionCount" class="muted">0 items</div>
+				</div>
+			</aside>
+
+					<section class="content">
+						<div id="grid" class="grid" tabindex="0" aria-label="File grid"></div>
+						<div id="scrollSentinel" class="sentinel" aria-hidden="true"></div>
+					</section>
+
+			<aside id="infoPanel" class="info-panel hidden" aria-label="Info panel">
+				<div class="info-header">
+					<strong>Info</strong>
+					<button id="closeInfoBtn" title="Close (I)">×</button>
+				</div>
+				<div id="infoContent" class="info-content"></div>
+			</aside>
+		</main>
+
+		<div id="overlay" class="overlay hidden" aria-modal="true" role="dialog">
+			<div class="overlay-content">
+				<button id="overlayClose" class="overlay-close" title="Close (Esc)">×</button>
+				<div id="previewContainer" class="preview"></div>
+				<div class="overlay-actions">
+					<button id="overlayDownload" class="primary">Download</button>
+				</div>
+			</div>
+		</div>
+
+		<div id="helpOverlay" class="overlay hidden" aria-modal="true" role="dialog">
+			<div class="overlay-content help">
+				<button id="helpClose" class="overlay-close" title="Close (Esc)">×</button>
+				<h2>Keyboard shortcuts</h2>
+				<ul class="shortcuts">
+					<li><kbd>Space</kbd> Peek preview</li>
+					<li><kbd>Enter</kbd> Open folder / preview file</li>
+					<li><kbd>Backspace</kbd> Up one level</li>
+					<li><kbd>←/→/↑/↓</kbd> Navigate</li>
+					<li><kbd>S</kbd> Select item</li>
+					<li><kbd>D</kbd> Deselect item</li>
+					<li><kbd>Shift</kbd> + <kbd>A</kbd> Select all (here)</li>
+					<li><kbd>Shift</kbd> + <kbd>D</kbd> Deselect current folder</li>
+					<li><kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd> Clear all selections</li>
+					<li><kbd>I</kbd> Toggle info panel</li>
+					<li><kbd>H</kbd> Toggle selection sidebar</li>
+					<li><kbd>⌘/Ctrl</kbd> + <kbd>K</kbd> Focus search</li>
+					<li>In search: <kbd>Enter</kbd> Run search • <kbd>Esc</kbd> Clear</li>
+					<li><kbd>Esc</kbd> Close preview/help</li>
+					<li><kbd>?</kbd> Show this help</li>
+				</ul>
+			</div>
+		</div>
+
+		<div id="aboutOverlay" class="overlay hidden" aria-modal="true" role="dialog">
+			<div class="overlay-content help">
+				<button id="aboutClose" class="overlay-close" title="Close (Esc)">×</button>
+				<h2>Connect with the Author</h2>
+				<ul>
+					<li><strong>Email</strong>: <a href="mailto:c.mctrix@gmail.com">c.mctrix@gmail.com</a></li>
+					<li><strong>GitHub</strong>: <a href="https://github.com/capt-matrix" target="_blank" rel="noopener">@capt-matrix</a></li>
+					<li><strong>CodePen</strong>: <a href="https://codepen.io/captain_matrix" target="_blank" rel="noopener">@captain_matrix</a></li>
+					<li><strong>Telegram</strong>: <a href="https://www.t.me/capt_matrix" target="_blank" rel="noopener">@capt_matrix</a></li>
+					<li><strong>Instagram</strong>: <a href="https://www.instagram.com/captain_matrix/" target="_blank" rel="noopener">@captain_matrix</a></li>
+				</ul>
+			</div>
+		</div>
+
+		<script src="/app.js" type="module"></script>
+	</body>
+	</html>
