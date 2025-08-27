@@ -44,6 +44,21 @@ function ask(query, { silent = false, defaultValue = '' } = {}){
   });
 }
 
+function normalizeInputPath(p){
+  if (!p) return p;
+  let s = String(p).trim();
+  // strip one layer of surrounding quotes
+  if ((s.startsWith("'") && s.endsWith("'")) || (s.startsWith('"') && s.endsWith('"'))){
+    s = s.slice(1, -1).trim();
+  }
+  // expand ~ to home directory
+  if (s.startsWith('~')){
+    const home = os.homedir?.() || process.env.HOME || '';
+    if (home) s = path.join(home, s.slice(1));
+  }
+  return s;
+}
+
 async function ensurePortFree(port){
   // try to bind quickly via a child node process
   const test = spawn(process.execPath, ['-e', `require('net').createServer().listen(${port}, '127.0.0.1', ()=>process.exit(0)).on('error', ()=>process.exit(1))`], { stdio: 'ignore' });
@@ -68,7 +83,8 @@ let CURRENT_CONTENT_ROOT = '';
 async function main(){
   const defaultRoot = path.join(ROOT_DIR, 'icons');
   const inputRoot = await ask('Enter server root directory: ');
-  const CONTENT_ROOT = inputRoot && inputRoot.trim().length ? inputRoot.trim() : defaultRoot;
+  const normalized = normalizeInputPath(inputRoot);
+  const CONTENT_ROOT = normalized && normalized.trim().length ? normalized.trim() : defaultRoot;
   CURRENT_CONTENT_ROOT = CONTENT_ROOT;
   const exists = await fsPromises.stat(CONTENT_ROOT).then(s=>s.isDirectory()).catch(()=>false);
   if (!exists) { console.error(`[Runner]:: Directory not found: ${CONTENT_ROOT}`); process.exit(1); }
