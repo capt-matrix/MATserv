@@ -221,12 +221,22 @@ async function searchRecursive(rel, term){
 }
 
 function sendJson(res, code, obj){
-  res.writeHead(code, { 'Content-Type': 'application/json; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+  if (res.writableEnded) return;
+  if (!res.headersSent) {
+    res.statusCode = code;
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
   res.end(JSON.stringify(obj));
 }
 
 function sendText(res, code, text){
-  res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', 'Access-Control-Allow-Origin': '*' });
+  if (res.writableEnded) return;
+  if (!res.headersSent) {
+    res.statusCode = code;
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
   res.end(text);
 }
 
@@ -403,7 +413,13 @@ const server = http.createServer(async (req, res) => {
     if (await handleApi(req, res, u)) return;
     await handleStatic(req, res, u);
   } catch (err) {
-    sendText(res, 500, 'Server error');
+    if (!res.writableEnded) {
+      if (!res.headersSent) {
+        sendText(res, 500, 'Server error');
+      } else {
+        try { res.end(); } catch {}
+      }
+    }
   }
 });
 
